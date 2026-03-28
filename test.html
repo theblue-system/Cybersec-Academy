@@ -1,0 +1,1680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Avengers vs Thanos — Cyber Battle</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap');
+
+  :root {
+    --neon-blue: #00d4ff;
+    --neon-gold: #ffd700;
+    --neon-red: #ff2244;
+    --neon-purple: #aa00ff;
+    --neon-green: #00ff88;
+    --bg-dark: #050810;
+    --bg-panel: #0a0f1e;
+    --terminal-bg: #020508;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg-dark);
+    color: #c0d8ff;
+    font-family: 'Share Tech Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(ellipse at 20% 50%, rgba(0,80,180,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(120,0,200,0.07) 0%, transparent 60%);
+  }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    padding: 18px 0 8px;
+    position: relative;
+  }
+  .header h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(1.2rem, 3vw, 2rem);
+    font-weight: 900;
+    background: linear-gradient(90deg, var(--neon-blue), var(--neon-gold), var(--neon-red));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .header-sub {
+    font-size: 0.7rem;
+    color: #4488aa;
+    letter-spacing: 0.3em;
+    margin-top: 3px;
+  }
+
+  /* LAYOUT */
+  .main-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 10px;
+    padding: 8px 12px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  /* ARENA */
+  .arena-wrap {
+    grid-column: 1 / -1;
+    position: relative;
+  }
+
+  .arena {
+    background: linear-gradient(180deg, #05091a 0%, #080d20 60%, #0a1028 100%);
+    border: 1px solid #1a2a4a;
+    border-radius: 12px;
+    height: 320px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 0 40px rgba(0,80,200,0.15), inset 0 0 60px rgba(0,0,0,0.5);
+  }
+
+  /* Grid lines */
+  .arena::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,180,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,180,255,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  .arena-ground {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--neon-blue), var(--neon-purple), transparent);
+    box-shadow: 0 0 15px var(--neon-blue);
+  }
+
+  /* vs label */
+  .vs-label {
+    position: absolute;
+    top: 12px; left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.85rem;
+    color: var(--neon-red);
+    text-shadow: 0 0 12px var(--neon-red);
+    letter-spacing: 0.2em;
+    z-index: 5;
+  }
+
+  /* TEAMS in arena */
+  .arena-team {
+    position: absolute;
+    bottom: 20px;
+    display: flex;
+    gap: 6px;
+    align-items: flex-end;
+    z-index: 10;
+  }
+  .arena-team.heroes { left: 10px; flex-direction: row; }
+  .arena-team.villains { right: 10px; flex-direction: row-reverse; }
+
+  /* CHARACTER WRAPPER */
+  .char-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    cursor: pointer;
+  }
+
+  /* HP bar above head */
+  .hp-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 3px;
+    min-width: 52px;
+  }
+  .hp-number {
+    font-size: 0.55rem;
+    color: #00ff88;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 2px;
+    text-shadow: 0 0 6px #00ff88;
+  }
+  .hp-bar-mini {
+    width: 52px;
+    height: 4px;
+    background: #1a2a1a;
+    border-radius: 2px;
+    overflow: hidden;
+    border: 1px solid #224422;
+  }
+  .hp-bar-mini-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #00ff44, #88ff00);
+    border-radius: 2px;
+    transition: width 0.3s ease, background 0.3s;
+  }
+  .hp-bar-mini-fill.low { background: linear-gradient(90deg, #ff4400, #ff8800); }
+  .hp-bar-mini-fill.mid { background: linear-gradient(90deg, #ffcc00, #ffee44); }
+
+  /* Character SVG */
+  .char-svg {
+    width: 54px;
+    height: 72px;
+    filter: drop-shadow(0 0 8px currentColor);
+    position: relative;
+  }
+
+  .char-name-tag {
+    font-size: 0.42rem;
+    color: #88aacc;
+    letter-spacing: 0.05em;
+    margin-top: 2px;
+    text-align: center;
+  }
+
+  /* FLYING ANIMATIONS — each character gets unique drift */
+  @keyframes flyDrift1 {
+    0%   { transform: translateY(0px) rotate(-1deg); }
+    25%  { transform: translateY(-18px) rotate(1.5deg) translateX(4px); }
+    50%  { transform: translateY(-8px) rotate(-0.5deg) translateX(-3px); }
+    75%  { transform: translateY(-22px) rotate(2deg) translateX(5px); }
+    100% { transform: translateY(0px) rotate(-1deg); }
+  }
+  @keyframes flyDrift2 {
+    0%   { transform: translateY(-5px) rotate(1deg); }
+    30%  { transform: translateY(-20px) rotate(-2deg) translateX(-5px); }
+    60%  { transform: translateY(-12px) rotate(0.8deg) translateX(3px); }
+    100% { transform: translateY(-5px) rotate(1deg); }
+  }
+  @keyframes flyDrift3 {
+    0%   { transform: translateY(-2px) rotate(0deg); }
+    20%  { transform: translateY(-25px) rotate(-1.5deg) translateX(6px); }
+    55%  { transform: translateY(-10px) rotate(1deg) translateX(-4px); }
+    80%  { transform: translateY(-19px) rotate(-0.5deg); }
+    100% { transform: translateY(-2px) rotate(0deg); }
+  }
+  @keyframes flyDrift4 {
+    0%   { transform: translateY(-8px) rotate(2deg); }
+    40%  { transform: translateY(-26px) rotate(-1deg) translateX(-6px); }
+    70%  { transform: translateY(-14px) rotate(1.5deg) translateX(4px); }
+    100% { transform: translateY(-8px) rotate(2deg); }
+  }
+  @keyframes flyDrift5 {
+    0%   { transform: translateY(0px) rotate(-0.5deg); }
+    35%  { transform: translateY(-16px) rotate(1deg) translateX(5px); }
+    65%  { transform: translateY(-24px) rotate(-2deg) translateX(-3px); }
+    100% { transform: translateY(0px) rotate(-0.5deg); }
+  }
+  @keyframes flyDrift6 {
+    0%   { transform: translateY(-4px) rotate(1.5deg); }
+    28%  { transform: translateY(-22px) rotate(-1deg) translateX(4px); }
+    58%  { transform: translateY(-11px) rotate(2deg) translateX(-5px); }
+    85%  { transform: translateY(-18px) rotate(-0.5deg); }
+    100% { transform: translateY(-4px) rotate(1.5deg); }
+  }
+
+  /* Villain fly (more menacing) */
+  @keyframes villainFly1 {
+    0%   { transform: translateY(0px) rotate(1deg) scaleX(-1); }
+    30%  { transform: translateY(-20px) rotate(-1.5deg) translateX(-4px) scaleX(-1); }
+    60%  { transform: translateY(-10px) rotate(0.5deg) translateX(3px) scaleX(-1); }
+    100% { transform: translateY(0px) rotate(1deg) scaleX(-1); }
+  }
+  @keyframes villainFly2 {
+    0%   { transform: translateY(-6px) rotate(-1deg) scaleX(-1); }
+    25%  { transform: translateY(-24px) rotate(2deg) translateX(5px) scaleX(-1); }
+    55%  { transform: translateY(-13px) rotate(-0.8deg) translateX(-4px) scaleX(-1); }
+    80%  { transform: translateY(-20px) rotate(1deg) scaleX(-1); }
+    100% { transform: translateY(-6px) rotate(-1deg) scaleX(-1); }
+  }
+  @keyframes villainFly3 {
+    0%   { transform: translateY(-3px) scaleX(-1); }
+    40%  { transform: translateY(-22px) rotate(1.5deg) translateX(-6px) scaleX(-1); }
+    70%  { transform: translateY(-9px) rotate(-1deg) translateX(5px) scaleX(-1); }
+    100% { transform: translateY(-3px) scaleX(-1); }
+  }
+
+  /* Battle mode — more erratic flying */
+  @keyframes battleFly {
+    0%   { transform: translateY(0px) rotate(0deg); }
+    10%  { transform: translateY(-12px) rotate(-3deg) translateX(8px); }
+    20%  { transform: translateY(-5px) rotate(2deg) translateX(-5px); }
+    30%  { transform: translateY(-20px) rotate(-1deg) translateX(10px); }
+    40%  { transform: translateY(-8px) rotate(3deg) translateX(-8px); }
+    50%  { transform: translateY(-18px) rotate(-2deg) translateX(6px); }
+    60%  { transform: translateY(-3px) rotate(1deg) translateX(-10px); }
+    70%  { transform: translateY(-24px) rotate(-3deg) translateX(7px); }
+    80%  { transform: translateY(-10px) rotate(2deg) translateX(-4px); }
+    90%  { transform: translateY(-16px) rotate(-1deg) translateX(9px); }
+    100% { transform: translateY(0px) rotate(0deg); }
+  }
+  @keyframes battleFlyVillain {
+    0%   { transform: translateY(0px) scaleX(-1); }
+    10%  { transform: translateY(-15px) rotate(3deg) translateX(-8px) scaleX(-1); }
+    20%  { transform: translateY(-6px) rotate(-2deg) translateX(6px) scaleX(-1); }
+    30%  { transform: translateY(-22px) rotate(1deg) translateX(-10px) scaleX(-1); }
+    40%  { transform: translateY(-9px) rotate(-3deg) translateX(7px) scaleX(-1); }
+    50%  { transform: translateY(-19px) rotate(2deg) translateX(-6px) scaleX(-1); }
+    60%  { transform: translateY(-4px) rotate(-1deg) translateX(9px) scaleX(-1); }
+    70%  { transform: translateY(-26px) rotate(3deg) translateX(-7px) scaleX(-1); }
+    80%  { transform: translateY(-11px) rotate(-2deg) translateX(5px) scaleX(-1); }
+    90%  { transform: translateY(-17px) rotate(1deg) translateX(-9px) scaleX(-1); }
+    100% { transform: translateY(0px) scaleX(-1); }
+  }
+
+  /* hit shake */
+  @keyframes hitShake {
+    0%,100% { transform: translateX(0) translateY(var(--fly-y,0px)); }
+    20% { transform: translateX(-8px) translateY(var(--fly-y,0px)) rotate(-3deg); }
+    40% { transform: translateX(8px) translateY(var(--fly-y,0px)) rotate(3deg); }
+    60% { transform: translateX(-5px) translateY(var(--fly-y,0px)) rotate(-2deg); }
+    80% { transform: translateX(5px) translateY(var(--fly-y,0px)) rotate(2deg); }
+  }
+  @keyframes popIn {
+    0% { transform: scale(0) rotate(-20deg); opacity: 0; }
+    60% { transform: scale(1.2) rotate(5deg); opacity: 1; }
+    80% { transform: scale(0.9) rotate(-3deg); }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+  @keyframes charDie {
+    0% { opacity: 1; transform: scale(1); }
+    30% { transform: scale(1.3) rotate(10deg); filter: brightness(3); }
+    100% { opacity: 0; transform: scale(0) translateY(30px) rotate(40deg); }
+  }
+  @keyframes walkOff {
+    from { transform: translateX(0); opacity: 1; }
+    to   { transform: translateX(-200px); opacity: 0; }
+  }
+  @keyframes walkOffRight {
+    from { transform: translateX(0); opacity: 1; }
+    to   { transform: translateX(200px); opacity: 0; }
+  }
+
+  /* BLAST projectile */
+  .blast {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 50;
+    transition: none;
+  }
+
+  /* Explosion */
+  .explosion {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 60;
+    animation: explode 0.45s ease-out forwards;
+  }
+  @keyframes explode {
+    0%   { transform: scale(0); opacity: 1; }
+    50%  { transform: scale(2.5); opacity: 0.9; }
+    100% { transform: scale(4); opacity: 0; }
+  }
+
+  .spark {
+    position: absolute;
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 61;
+  }
+
+  /* COUNTDOWN */
+  .countdown-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    border-radius: 12px;
+  }
+  .countdown-num {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 8rem;
+    font-weight: 900;
+    color: var(--neon-red);
+    text-shadow: 0 0 60px var(--neon-red), 0 0 120px var(--neon-red);
+    animation: countPulse 0.9s ease-out forwards;
+  }
+  @keyframes countPulse {
+    0%   { transform: scale(2.5); opacity: 0; }
+    30%  { opacity: 1; transform: scale(1); }
+    80%  { opacity: 1; }
+    100% { opacity: 0; transform: scale(0.6); }
+  }
+  .countdown-fight {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 3.5rem;
+    font-weight: 900;
+    background: linear-gradient(90deg, var(--neon-gold), var(--neon-red));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: fightFlash 0.8s ease-out forwards;
+    letter-spacing: 0.2em;
+  }
+  @keyframes fightFlash {
+    0%   { transform: scaleX(0); opacity: 0; }
+    50%  { transform: scaleX(1.15); opacity: 1; }
+    100% { transform: scaleX(1); opacity: 1; }
+  }
+
+  /* UNDER ATTACK BANNER */
+  .under-attack-banner {
+    position: absolute;
+    top: 8px; left: 50%;
+    transform: translateX(-50%);
+    background: rgba(255,0,40,0.2);
+    border: 1px solid var(--neon-red);
+    color: var(--neon-red);
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    padding: 3px 12px;
+    border-radius: 20px;
+    z-index: 100;
+    display: none;
+    animation: attackBlink 0.5s ease-in-out infinite alternate;
+  }
+  .under-attack-banner.show { display: block; }
+  @keyframes attackBlink {
+    from { opacity: 0.5; box-shadow: 0 0 8px var(--neon-red); }
+    to   { opacity: 1;   box-shadow: 0 0 20px var(--neon-red); }
+  }
+
+  /* SHIELD OVERLAY */
+  .shield-overlay {
+    position: absolute;
+    inset: 0;
+    border: 3px solid var(--neon-blue);
+    border-radius: 12px;
+    pointer-events: none;
+    z-index: 80;
+    display: none;
+    box-shadow: inset 0 0 30px rgba(0,200,255,0.2), 0 0 20px rgba(0,200,255,0.4);
+    animation: shieldPulse 1s ease-in-out infinite alternate;
+  }
+  .shield-overlay.active { display: block; }
+  @keyframes shieldPulse {
+    from { opacity: 0.6; }
+    to   { opacity: 1; }
+  }
+
+  .shield-badge {
+    position: absolute;
+    top: 8px; right: 10px;
+    background: rgba(0,200,255,0.15);
+    border: 1px solid var(--neon-blue);
+    color: var(--neon-blue);
+    font-size: 0.55rem;
+    padding: 2px 8px;
+    border-radius: 10px;
+    z-index: 101;
+    display: none;
+    letter-spacing: 0.15em;
+  }
+  .shield-badge.show { display: block; }
+
+  /* RECRUIT BUTTON IN ARENA */
+  .arena-recruit-btn {
+    position: absolute;
+    bottom: 10px; left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,255,100,0.1);
+    border: 1px solid var(--neon-green);
+    color: var(--neon-green);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.55rem;
+    padding: 4px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    z-index: 100;
+    letter-spacing: 0.15em;
+    animation: recruitPulse 1.5s ease-in-out infinite alternate;
+    display: none;
+  }
+  .arena-recruit-btn.show { display: block; }
+  @keyframes recruitPulse {
+    from { box-shadow: 0 0 5px var(--neon-green); }
+    to   { box-shadow: 0 0 18px var(--neon-green); }
+  }
+
+  /* SHIELD BAR */
+  .shield-bar-wrap {
+    position: absolute;
+    bottom: 6px; left: 50%;
+    transform: translateX(-50%);
+    width: 180px;
+    z-index: 100;
+    display: none;
+  }
+  .shield-bar-wrap.show { display: block; }
+  .shield-bar-label {
+    font-size: 0.48rem;
+    color: var(--neon-blue);
+    text-align: center;
+    letter-spacing: 0.2em;
+    margin-bottom: 2px;
+  }
+  .shield-bar-track {
+    height: 5px;
+    background: #0a1a2a;
+    border-radius: 3px;
+    border: 1px solid #1a3a5a;
+  }
+  .shield-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--neon-blue), #88eeff);
+    border-radius: 3px;
+    transition: width 0.3s;
+    box-shadow: 0 0 8px var(--neon-blue);
+  }
+
+  /* FLASH overlay */
+  .arena-flash {
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    pointer-events: none;
+    z-index: 70;
+    opacity: 0;
+  }
+
+  /* PANELS */
+  .panel {
+    background: var(--bg-panel);
+    border: 1px solid #1a2a4a;
+    border-radius: 10px;
+    padding: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+  .panel::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent, var(--neon-blue));
+    box-shadow: 0 0 10px var(--accent, var(--neon-blue));
+  }
+  .panel-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    color: var(--accent, var(--neon-blue));
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+
+  .hero-panel   { --accent: var(--neon-blue); }
+  .villain-panel { --accent: var(--neon-purple); }
+
+  /* roster list */
+  .roster-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    max-height: 140px;
+    overflow-y: auto;
+  }
+  .roster-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    font-size: 0.62rem;
+    transition: all 0.3s;
+  }
+  .roster-item.hero-item { border-left: 2px solid var(--neon-blue); }
+  .roster-item.villain-item { border-left: 2px solid var(--neon-purple); }
+  .roster-item.dead { opacity: 0.3; text-decoration: line-through; }
+
+  .roster-hp-bar {
+    flex: 1;
+    height: 3px;
+    background: #111;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .roster-hp-fill {
+    height: 100%;
+    background: var(--neon-green);
+    transition: width 0.4s, background 0.4s;
+    border-radius: 2px;
+  }
+  .roster-hp-fill.low { background: var(--neon-red); }
+  .roster-hp-fill.mid { background: var(--neon-gold); }
+  .roster-hp-num {
+    font-size: 0.52rem;
+    color: #88aacc;
+    min-width: 24px;
+    text-align: right;
+  }
+
+  /* TERMINAL */
+  .terminal-panel {
+    grid-column: 1 / -1;
+    --accent: var(--neon-green);
+  }
+  .terminal-output {
+    background: var(--terminal-bg);
+    border: 1px solid #0a2a1a;
+    border-radius: 6px;
+    height: 130px;
+    overflow-y: auto;
+    padding: 8px 10px;
+    font-size: 0.62rem;
+    line-height: 1.7;
+    margin-bottom: 8px;
+  }
+  .t-line { animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateX(-4px); } to { opacity: 1; transform: none; } }
+  .t-info    { color: #44bbff; }
+  .t-success { color: var(--neon-green); }
+  .t-warn    { color: var(--neon-gold); }
+  .t-error   { color: var(--neon-red); }
+  .t-fight   { color: #ff8844; }
+  .t-prompt  { color: #556688; }
+
+  .terminal-input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--terminal-bg);
+    border: 1px solid #0a3a2a;
+    border-radius: 6px;
+    padding: 6px 10px;
+  }
+  .terminal-prompt-sym { color: var(--neon-green); font-size: 0.75rem; }
+  .terminal-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--neon-green);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    caret-color: var(--neon-green);
+  }
+  .terminal-send {
+    background: rgba(0,255,100,0.1);
+    border: 1px solid var(--neon-green);
+    color: var(--neon-green);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.55rem;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    letter-spacing: 0.1em;
+    transition: all 0.2s;
+  }
+  .terminal-send:hover { background: rgba(0,255,100,0.25); }
+
+  /* Command pills */
+  .cmd-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 8px;
+  }
+  .pill {
+    font-size: 0.52rem;
+    padding: 2px 8px;
+    border-radius: 10px;
+    cursor: pointer;
+    letter-spacing: 0.1em;
+    transition: all 0.2s;
+    border: 1px solid;
+  }
+  .pill-green { border-color: var(--neon-green); color: var(--neon-green); background: rgba(0,255,100,0.07); }
+  .pill-blue  { border-color: var(--neon-blue); color: var(--neon-blue); background: rgba(0,200,255,0.07); }
+  .pill-red   { border-color: var(--neon-red); color: var(--neon-red); background: rgba(255,30,50,0.07); }
+  .pill-gold  { border-color: var(--neon-gold); color: var(--neon-gold); background: rgba(255,215,0,0.07); }
+  .pill:hover { filter: brightness(1.4); transform: translateY(-1px); }
+
+  /* Arena shake */
+  @keyframes arenaShake {
+    0%,100% { transform: translate(0,0) rotate(0deg); }
+    20% { transform: translate(-5px,3px) rotate(-0.5deg); }
+    40% { transform: translate(5px,-3px) rotate(0.5deg); }
+    60% { transform: translate(-4px,2px) rotate(-0.3deg); }
+    80% { transform: translate(4px,-2px) rotate(0.3deg); }
+  }
+
+  /* RESULT overlay */
+  .result-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.82);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 300;
+    border-radius: 12px;
+    display: none;
+  }
+  .result-overlay.show { display: flex; }
+  .result-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 2rem;
+    font-weight: 900;
+    text-shadow: 0 0 40px currentColor;
+    animation: resultReveal 0.7s ease-out forwards;
+  }
+  @keyframes resultReveal {
+    from { transform: scale(0.4) rotate(-10deg); opacity: 0; }
+    to   { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+  .result-sub {
+    font-size: 0.7rem;
+    color: #88aacc;
+    margin-top: 10px;
+    letter-spacing: 0.2em;
+  }
+  .result-replay {
+    margin-top: 20px;
+    background: transparent;
+    border: 1px solid #4488aa;
+    color: #88bbcc;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.6rem;
+    padding: 6px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    letter-spacing: 0.15em;
+    transition: all 0.2s;
+  }
+  .result-replay:hover { border-color: var(--neon-blue); color: var(--neon-blue); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: #050810; }
+  ::-webkit-scrollbar-thumb { background: #1a3a5a; border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>⚡ AVENGERS VS THANOS ⚡</h1>
+  <div class="header-sub">CYBER BATTLE SIMULATOR // CLASSIFIED</div>
+</div>
+
+<div class="main-layout">
+
+  <!-- ARENA -->
+  <div class="arena-wrap">
+    <div class="arena" id="arena">
+      <div class="arena-ground"></div>
+      <div class="vs-label" id="vsLabel">— AWAITING COMBATANTS —</div>
+      <div class="under-attack-banner" id="attackBanner">⚠ UNDER ATTACK — TYPE: defend</div>
+      <div class="shield-badge" id="shieldBadge">🛡 SHIELD ACTIVE</div>
+      <div class="shield-overlay" id="shieldOverlay"></div>
+      <div class="arena-flash" id="arenaFlash"></div>
+
+      <div class="arena-team heroes" id="arenaHeroes"></div>
+      <div class="arena-team villains" id="arenaVillains"></div>
+
+      <div class="shield-bar-wrap" id="shieldBarWrap">
+        <div class="shield-bar-label">SHIELD ENERGY</div>
+        <div class="shield-bar-track"><div class="shield-bar-fill" id="shieldBarFill" style="width:100%"></div></div>
+      </div>
+
+      <button class="arena-recruit-btn" id="arenaRecruitBtn" onclick="focusTerminal()">+ RECRUIT HERO</button>
+      <div class="countdown-overlay" id="countdownOverlay" style="display:none"></div>
+      <div class="result-overlay" id="resultOverlay">
+        <div class="result-title" id="resultTitle"></div>
+        <div class="result-sub" id="resultSub"></div>
+        <button class="result-replay" onclick="resetGame()">↺ NEW BATTLE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEROES PANEL -->
+  <div class="panel hero-panel">
+    <div class="panel-title">⚡ Avengers Squad</div>
+    <div class="roster-list" id="heroRoster"></div>
+  </div>
+
+  <!-- VILLAIN PANEL -->
+  <div class="panel villain-panel">
+    <div class="panel-title">💀 Thanos Forces</div>
+    <div class="roster-list" id="villainRoster"></div>
+  </div>
+
+  <!-- TERMINAL -->
+  <div class="panel terminal-panel">
+    <div class="panel-title">◈ Command Terminal</div>
+    <div class="cmd-pills">
+      <span class="pill pill-green" onclick="quickCmd('add IronMan')">+ Iron Man</span>
+      <span class="pill pill-green" onclick="quickCmd('add Thor')">+ Thor</span>
+      <span class="pill pill-green" onclick="quickCmd('add Hulk')">+ Hulk</span>
+      <span class="pill pill-green" onclick="quickCmd('add CaptainAmerica')">+ Cap</span>
+      <span class="pill pill-green" onclick="quickCmd('add BlackWidow')">+ Widow</span>
+      <span class="pill pill-green" onclick="quickCmd('add SpiderMan')">+ Spider-Man</span>
+      <span class="pill pill-green" onclick="quickCmd('add Hawkeye')">+ Hawkeye</span>
+      <span class="pill pill-green" onclick="quickCmd('add BlackPanther')">+ Panther</span>
+      <span class="pill pill-green" onclick="quickCmd('add ScarletWitch')">+ Scarlet</span>
+      <span class="pill pill-green" onclick="quickCmd('add DrStrange')">+ Strange</span>
+      <span class="pill pill-red"  onclick="quickCmd('fight')">⚔ FIGHT</span>
+      <span class="pill pill-blue" onclick="quickCmd('defend')">🛡 DEFEND</span>
+      <span class="pill pill-gold" onclick="quickCmd('status')">◈ STATUS</span>
+    </div>
+    <div class="terminal-output" id="termOutput"></div>
+    <div class="terminal-input-row">
+      <span class="terminal-prompt-sym">▶</span>
+      <input class="terminal-input" id="termInput" type="text"
+        placeholder="add IronMan | fight | defend | status"
+        autofocus autocomplete="off" onkeydown="handleKey(event)">
+      <button class="terminal-send" onclick="processCmd()">EXEC</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+const HERO_DATA = {
+  ironman:       { label:'Iron Man',      hp:180, color:'#ffd700', fly:['flyDrift1'] },
+  thor:          { label:'Thor',          hp:200, color:'#88ccff', fly:['flyDrift2'] },
+  hulk:          { label:'Hulk',          hp:220, color:'#44ff88', fly:['flyDrift3'] },
+  captainamerica:{ label:'Cap. America',  hp:160, color:'#4488ff', fly:['flyDrift4'] },
+  blackwidow:    { label:'Black Widow',   hp:130, color:'#ff4488', fly:['flyDrift5'] },
+  spiderman:     { label:'Spider-Man',    hp:150, color:'#ff2233', fly:['flyDrift6'] },
+  hawkeye:       { label:'Hawkeye',       hp:130, color:'#88aaff', fly:['flyDrift1'] },
+  blackpanther:  { label:'Black Panther', hp:160, color:'#aa66ff', fly:['flyDrift2'] },
+  scarletwitch:  { label:'Scarlet Witch', hp:170, color:'#ff3366', fly:['flyDrift3'] },
+  drstrange:     { label:'Dr. Strange',   hp:165, color:'#ffaa33', fly:['flyDrift4'] },
+};
+const VILLAIN_DATA = {
+  thanos:       { label:'Thanos',        hp:350, color:'#aa00ff' },
+  loki:         { label:'Loki',          hp:160, color:'#22cc66' },
+  ultron:       { label:'Ultron',        hp:190, color:'#ff4400' },
+  corvusglaive: { label:'Corvus Glaive', hp:140, color:'#885522' },
+};
+
+let heroes = [], villains = [], battleActive = false;
+let shieldActive = false, shieldHits = 0, shieldTimer = null;
+let battleTimer = null;
+
+// ─── SVG BUILDERS ─────────────────────────────────────────────────────────────
+function buildSVG(key) {
+  const svgs = {
+    ironman: `<svg viewBox="0 0 54 72" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="27" cy="14" rx="10" ry="10" fill="#b8860b"/>
+      <rect x="17" y="10" width="20" height="14" rx="5" fill="#ffd700"/>
+      <rect x="20" y="8" width="14" height="8" rx="4" fill="#cc9900"/>
+      <rect x="22" y="11" width="10" height="5" rx="2" fill="#88ccff" opacity="0.9"/>
+      <rect x="14" y="24" width="26" height="26" rx="5" fill="#ffd700"/>
+      <ellipse cx="27" cy="35" rx="5" ry="5" fill="#88ccff" opacity="0.95"/>
+      <ellipse cx="27" cy="35" rx="3" ry="3" fill="#ffffff" opacity="0.8"/>
+      <rect x="10" y="24" width="7" height="20" rx="3" fill="#cc9900"/>
+      <rect x="37" y="24" width="7" height="20" rx="3" fill="#cc9900"/>
+      <rect x="12" y="44" width="9" height="20" rx="4" fill="#ffd700"/>
+      <rect x="33" y="44" width="9" height="20" rx="4" fill="#ffd700"/>
+      <circle cx="13" cy="64" r="4" fill="#cc9900"/>
+      <circle cx="41" cy="64" r="4" fill="#cc9900"/>
+    </svg>`,
+    thor: `<svg viewBox="0 0 54 72" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="27" cy="13" rx="9" ry="9" fill="#daa520"/>
+      <rect x="18" y="5" width="18" height="12" rx="6" fill="#c0c0c0"/>
+      <line x1="15" y1="8" x2="11" y2="15" stroke="#c0c0c0" stroke-width="3"/>
+      <line x1="39" y1="8" x2="43" y2="15" stroke="#c0c0c0" stroke-width="3"/>
+      <rect x="22" y="10" width="10" height="6" rx="2" fill="#ffd700" opacity="0.7"/>
+      <rect x="15" y="22" width="24" height="26" rx="5" fill="#4488cc"/>
+      <rect x="23" y="22" width="8" height="26" fill="#2266aa" opacity="0.5"/>
+      <rect x="11" y="22" width="7" height="20" rx="3" fill="#3366bb"/>
+      <rect x="36" y="22" width="7" height="20" rx="3" fill="#3366bb"/>
+      <rect x="42" y="24" width="14" height="6" rx="3" fill="#888"/>
+      <rect x="49" y="20" width="6" height="14" rx="2" fill="#aaa"/>
+      <rect x="13" y="42" width="9" height="22" rx="4" fill="#336699"/>
+      <rect x="32" y="42" width="9" height="22" rx="4" fill="#336699"/>
+    </svg>`,
+    hulk: `<svg viewBox="0 0 54 72" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="27" cy="14" rx="13" ry="12" fill="#22aa44"/>
+      <circle cx="21" cy="12" r="3" fill="#005522"/>
+      <circle cx="33" cy="12" r="3" fill="#005522"/>
+      <ellipse cx="27" cy="17" rx="5" ry="3" fill="#005522" opacity="0.5"/>
+      <rect x="10" y="26" width="34" height="26" rx="6" fill="#22aa44"/>
+      <rect x="5"  y="25" width="11" height="24" rx="5" fill="#1a9933"/>
+      <rect x="38" y="25" width="11" height="24" rx="5" fill="#1a9933"/>
+      <rect x="3"  y="42" width="12" height="8" rx="3" fill="#1a9933"/>
+      <rect x="39" y="42" width="12" height="8" rx="3" fill="#1a9933"/>
+      <rect x="12" y="30" width="10" height="3" rx="1" fill="#005522" opacity="0.4"/>
+      <rect x="32" y="30" width="10" height="3" rx="1" fill="#005522" opacity="0.4"/>
+      <rect x="13" y="52" width="11" height="20" rx="5" fill="#1a9933"/>
+      <rect x="30" y="52" width="11" height="20" rx="5" fill="#1a9933"/>
+      <rect x="25" y="18" width="4" height="8" fill="#005522" opacity="0.3"/>
+    </svg>`,
+    captainamerica: `<svg viewBox="0 0 54 72" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="27" cy="13" rx="9" ry="9" fill="#f0d090"/>
+      <rect x="18" y="6" width="18" height="12" rx="5" fill="#1144bb"/>
+      <rect x="22" y="5" width="10" height="5" rx="2" fill="#ffffff" opacity="0.5"/>
+      <text x="27" y="15" text-anchor="middle" font-size="7" fill="white" font-weight="bold">A</text>
+      <rect x="15" y="22" width="24" height="26" rx="5" fill="#1144bb"/>
+      <line x1="27" y1="22" x2="27" y2="48" stroke="#ffffff" stroke-width="1.5" opacity="0.5"/>
+      <rect x="11" y="22" width="7" height="20" rx="3" fill="#1144bb"/>
+      <rect x="36" y="22" width="7" height="20" rx="3" fill="#1144bb"/>
+      <circle cx="44" cy="38" r="9" fill="#1144bb" stroke="#ffffff" stroke-width="1.5"/>
+      <circle cx="44" cy="38" r="5" fill="#cc1133"/>
+      <text x="44" y="41" text-anchor="middle" font-size="6" fill="white" font-weight="bold">★</text>
+      <rect x="13" y="48" width="9" height="22" rx="4" fill="#cc1133"/>
+      <rect x="32" y="48" width="9" height="22" rx="4" fill="#1144bb"/>
+    </svg>`,
+    blackwidow: `<svg viewBox="0 0 54 72" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="27" cy="13" rx="8" ry="8" fill="#f0c080"/>
+      <path d="M19 8 Q27 2 35 8 L35 18 Q27 22 19 18Z" fill="#222222"/>
+      <rect x="17" y="22" width="20" height="26" rx="5" fill="#111111"/>
+      <rect x="22" y="26" width="10" height="14" rx="3" fill="#1a1a1a"/>
+      <rect x="24" y="28" width="2" height="10" rx="1" fill="#444" opacity="0.5"/>
+      <rect x="28" y="28" width="2" height="10" rx="1" fill="#444" opacity="0.5"/>
+      <rect x="11" y="22" width="7" height="18" rx="3" fill="#111111"/>
+      <rect x="36" y="22" width="7" height="18" rx="3" fill="#111111"/>
+      <rect x="9" y="36" width="8" height="5" rx="2" fill="#cc0000"/>
+      <rect x="37" y="36" width="8" height="5" rx="2" fill="#cc0000"/>
+      <rect x="14" y="48" width="8" height="22" rx="4" fill="#111111"/>
+      <rect x="32" y="48" width="8" height="22" rx="4" fill="#111111"/>
+    </svg>`,
+    spiderman: `<svg viewBox="0 0 54 72" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="27" cy="13" rx="9" ry="9" fill="#cc1122"/>
+      <ellipse cx="21" cy="11" rx="5" ry="4" fill="#ffffff" opacity="0.85"/>
+      <ellipse cx="33" cy="11" rx="5" ry="4" fill="#ffffff" opacity="0.85"/>
+      <path d="M18 7 Q27 4 36 7 Q36 20 27 22 Q18 20 18 7Z" fill="#cc1122"/>
+      <line x1="27" y1="4" x2="27" y2="22" stroke="#111" stroke-width="0.7" opacity="0.4"/>
+      <ellipse cx="27" cy="13" rx="9" ry="9" fill="none" stroke="#111111" stroke-width="0.5"/>
+      <rect x="16" y="22" width="22" height="26" rx="5" fill="#1133cc"/>
+      <rect x="22" y="22" width="10" height="26" fill="#cc1122"/>
+      <rect x="11" y="22" width="7" height="20" rx="3" fill="#cc1122"/>
+      <rect x="36" y="22" width="7" height="20" rx="3" fill="#cc1122"/>
+      <rect x="14" y="48" width="9" height="22" rx="4" fill="#1133cc"/>
+      <rect x="31" y="48" width="9" height="22" rx="4" fill="#cc1122"/>
+    </svg>`,
+    hawkeye: `<svg viewBox="0 0 54 72" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="27" cy="13" rx="8" ry="8" fill="#ddb870"/>
+      <rect x="19" y="9" width="16" height="7" rx="3" fill="#334455"/>
+      <rect x="17" y="10" width="20" height="4" rx="2" fill="#556677" opacity="0.7"/>
+      <rect x="15" y="22" width="24" height="26" rx="5" fill="#334466"/>
+      <rect x="20" y="26" width="14" height="4" rx="2" fill="#4488cc" opacity="0.6"/>
+      <rect x="11" y="22" width="7" height="20" rx="3" fill="#334466"/>
+      <rect x="36" y="22" width="7" height="20" rx="3" fill="#334466"/>
+      <path d="M43 10 L43 55" stroke="#88aacc" stroke-width="2"/>
+      <path d="M43 10 L48 22 M43 10 L38 22" stroke="#88aacc" stroke-width="1.5"/>
+      <rect x="44" y="15" width="3" height="20" rx="1" fill="#aabbcc" opacity="0.6"/>
+      <rect x="13" y="48" width="9" height="22" rx="4" fill="#334466"/>
+      <rect x="32" y="48" width="9" height="22" rx="4" fill="#334466"/>
+    </svg>`,
+    blackpanther: `<svg viewBox="0 0 54 72" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="27" cy="13" rx="9" ry="9" fill="#1a0a2a"/>
+      <path d="M18 8 Q27 3 36 8 L36 18 Q27 23 18 18Z" fill="#1a0a2a"/>
+      <ellipse cx="21" cy="11" rx="4" ry="3" fill="#aa44ff" opacity="0.6"/>
+      <ellipse cx="33" cy="11" rx="4" ry="3" fill="#aa44ff" opacity="0.6"/>
+      <path d="M19 6 L17 2 M35 6 L37 2" stroke="#9933cc" stroke-width="1.5"/>
+      <rect x="15" y="22" width="24" height="26" rx="5" fill="#1a0a2a"/>
+      <path d="M27 22 L27 48" stroke="#aa44ff" stroke-width="1" opacity="0.6"/>
+      <path d="M15 30 L39 30" stroke="#aa44ff" stroke-width="1" opacity="0.4"/>
+      <rect x="11" y="22" width="7" height="22" rx="3" fill="#1a0a2a"/>
+      <rect x="36" y="22" width="7" height="22" rx="3" fill="#1a0a2a"/>
+      <path d="M8 38 L11 36 L11 42 Z" fill="#aa44ff"/>
+      <path d="M46 38 L43 36 L43 42 Z" fill="#aa44ff"/>
+      <rect x="13" y="48" width="9" height="22" rx="4" fill="#1a0a2a"/>
+      <rect x="32" y="48" width="9" height="22" rx="4" fill="#1a0a2a"/>
+    </svg>`,
+    scarletwitch: `<svg viewBox="0 0 54 72" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="27" cy="13" rx="8" ry="8" fill="#e8a0a0"/>
+      <path d="M19 10 Q27 4 35 10" stroke="#cc2244" stroke-width="2.5" fill="none"/>
+      <circle cx="19" cy="10" r="2" fill="#cc2244"/>
+      <circle cx="35" cy="10" r="2" fill="#cc2244"/>
+      <rect x="15" y="22" width="24" height="26" rx="5" fill="#880022"/>
+      <rect x="19" y="24" width="16" height="22" rx="3" fill="#aa0033"/>
+      <rect x="10" y="20" width="9" height="26" rx="4" fill="#880022" transform="rotate(-10,14,33)"/>
+      <rect x="35" y="20" width="9" height="26" rx="4" fill="#880022" transform="rotate(10,39,33)"/>
+      <circle cx="10" cy="42" r="5" fill="#ff0044" opacity="0.7"/>
+      <circle cx="44" cy="42" r="5" fill="#ff0044" opacity="0.7"/>
+      <rect x="14" y="48" width="9" height="22" rx="4" fill="#880022"/>
+      <rect x="31" y="48" width="9" height="22" rx="4" fill="#880022"/>
+    </svg>`,
+    drstrange: `<svg viewBox="0 0 54 72" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="27" cy="13" rx="8" ry="8" fill="#c8a870"/>
+      <rect x="19" y="6" width="16" height="10" rx="4" fill="#334"/>
+      <rect x="18" y="22" width="18" height="26" rx="5" fill="#2233aa"/>
+      <path d="M10 18 Q8 35 10 50 Q14 60 18 55 L18 22Z" fill="#993300"/>
+      <path d="M36 22 L36 55 Q40 60 44 50 Q46 35 44 18Z" fill="#993300"/>
+      <ellipse cx="27" cy="34" rx="5" ry="5" fill="#ffaa00" opacity="0.8"/>
+      <circle cx="27" cy="34" r="3" fill="#cc7700" opacity="0.9"/>
+      <rect x="13" y="48" width="8" height="22" rx="4" fill="#2233aa"/>
+      <rect x="33" y="48" width="8" height="22" rx="4" fill="#2233aa"/>
+      <circle cx="11" cy="38" r="4" fill="#ffcc44" opacity="0.5"/>
+      <circle cx="43" cy="38" r="4" fill="#ffcc44" opacity="0.5"/>
+    </svg>`,
+    thanos: `<svg viewBox="0 0 54 72" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="27" cy="15" rx="14" ry="13" fill="#7744aa"/>
+      <path d="M14 10 Q27 4 40 10 L40 20 Q27 25 14 20Z" fill="#6633aa"/>
+      <ellipse cx="20" cy="13" r="4" fill="#4422aa"/>
+      <ellipse cx="34" cy="13" r="4" fill="#4422aa"/>
+      <ellipse cx="27" cy="19" rx="6" ry="3" fill="#5533aa" opacity="0.5"/>
+      <rect x="10" y="28" width="34" height="28" rx="6" fill="#7744aa"/>
+      <rect x="5" y="27" width="10" height="26" rx="4" fill="#6633aa"/>
+      <rect x="39" y="27" width="10" height="26" rx="4" fill="#886600"/>
+      <rect x="39" y="25" width="10" height="8" rx="3" fill="#886600"/>
+      <circle cx="41" cy="29" r="3" fill="#ff0000" opacity="0.9"/>
+      <circle cx="46" cy="29" r="3" fill="#ff8800" opacity="0.9"/>
+      <circle cx="41" cy="34" r="3" fill="#ffff00" opacity="0.9"/>
+      <circle cx="46" cy="34" r="3" fill="#00ff00" opacity="0.9"/>
+      <circle cx="41" cy="39" r="3" fill="#0088ff" opacity="0.9"/>
+      <circle cx="46" cy="39" r="3" fill="#aa00ff" opacity="0.9"/>
+      <rect x="12" y="56" width="12" height="18" rx="5" fill="#6633aa"/>
+      <rect x="30" y="56" width="12" height="18" rx="5" fill="#6633aa"/>
+    </svg>`,
+    loki: `<svg viewBox="0 0 54 72" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="27" cy="13" rx="8" ry="8" fill="#d4a870"/>
+      <path d="M19 7 L22 0 L27 4 L32 0 L35 7 L35 14 Q27 18 19 14Z" fill="#336622"/>
+      <line x1="22" y1="0" x2="18" y2="-5" stroke="#886600" stroke-width="2"/>
+      <line x1="32" y1="0" x2="36" y2="-5" stroke="#886600" stroke-width="2"/>
+      <rect x="16" y="22" width="22" height="26" rx="5" fill="#224411"/>
+      <rect x="21" y="24" width="12" height="24" fill="#336622" rx="3"/>
+      <rect x="11" y="22" width="7" height="20" rx="3" fill="#224411"/>
+      <rect x="36" y="22" width="7" height="20" rx="3" fill="#224411"/>
+      <rect x="24" y="42" width="3" height="20" rx="1" fill="#886600"/>
+      <ellipse cx="25.5" cy="42" rx="3" ry="4" fill="#ffcc00" opacity="0.8"/>
+      <rect x="13" y="48" width="9" height="22" rx="4" fill="#224411"/>
+      <rect x="32" y="48" width="9" height="22" rx="4" fill="#224411"/>
+    </svg>`,
+    ultron: `<svg viewBox="0 0 54 72" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="27" cy="13" rx="10" ry="10" fill="#333344"/>
+      <rect x="17" y="8" width="20" height="12" rx="5" fill="#222233"/>
+      <rect x="19" y="9" width="16" height="8" rx="4" fill="#111122"/>
+      <rect x="19" y="11" width="16" height="4" rx="2" fill="#ff4400" opacity="0.9"/>
+      <circle cx="27" cy="13" r="3" fill="#ff2200" opacity="0.95"/>
+      <rect x="14" y="24" width="26" height="26" rx="5" fill="#333344"/>
+      <rect x="22" y="28" width="10" height="4" rx="2" fill="#ff4400" opacity="0.7"/>
+      <rect x="10" y="24" width="7" height="20" rx="3" fill="#222233"/>
+      <rect x="37" y="24" width="7" height="20" rx="3" fill="#222233"/>
+      <rect x="13" y="50" width="10" height="20" rx="4" fill="#333344"/>
+      <rect x="31" y="50" width="10" height="20" rx="4" fill="#333344"/>
+      <rect x="20" y="34" width="14" height="2" rx="1" fill="#ff4400" opacity="0.4"/>
+      <rect x="20" y="38" width="14" height="2" rx="1" fill="#ff4400" opacity="0.4"/>
+    </svg>`,
+    corvusglaive: `<svg viewBox="0 0 54 72" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="27" cy="13" rx="8" ry="9" fill="#556644"/>
+      <rect x="19" y="6" width="16" height="12" rx="3" fill="#445533"/>
+      <ellipse cx="21" cy="11" r="3" fill="#223311"/>
+      <ellipse cx="33" cy="11" r="3" fill="#223311"/>
+      <rect x="15" y="22" width="24" height="26" rx="5" fill="#445533"/>
+      <rect x="11" y="22" width="7" height="20" rx="3" fill="#334422"/>
+      <rect x="36" y="22" width="7" height="20" rx="3" fill="#334422"/>
+      <rect x="45" y="5" width="3" height="55" rx="1" fill="#888"/>
+      <path d="M45 5 L54 12 L48 14Z" fill="#aaa"/>
+      <path d="M45 55 L40 62 L48 62Z" fill="#aaa"/>
+      <rect x="13" y="48" width="9" height="22" rx="4" fill="#445533"/>
+      <rect x="32" y="48" width="9" height="22" rx="4" fill="#445533"/>
+    </svg>`,
+  };
+  return svgs[key] || `<svg viewBox="0 0 54 72" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="27" cy="13" rx="9" ry="9" fill="#668"/>
+    <rect x="16" y="22" width="22" height="26" rx="5" fill="#446"/>
+    <rect x="11" y="22" width="7" height="20" rx="3" fill="#446"/>
+    <rect x="36" y="22" width="7" height="20" rx="3" fill="#446"/>
+    <rect x="14" y="48" width="9" height="22" rx="4" fill="#446"/>
+    <rect x="31" y="48" width="9" height="22" rx="4" fill="#446"/>
+  </svg>`;
+}
+
+// ─── FLY ANIMATION PICKER ─────────────────────────────────────────────────────
+const heroFlyAnims = ['flyDrift1','flyDrift2','flyDrift3','flyDrift4','flyDrift5','flyDrift6'];
+const villainFlyAnims = ['villainFly1','villainFly2','villainFly3'];
+
+function getFlyStyle(isVillain, index, inBattle) {
+  const dur = (2.8 + (index * 0.6) % 2).toFixed(1);
+  const delay = ((index * 0.4) % 1.5).toFixed(1);
+  if (inBattle) {
+    const anim = isVillain ? 'battleFlyVillain' : 'battleFly';
+    return `animation: ${anim} ${dur}s ease-in-out ${delay}s infinite;`;
+  }
+  const anims = isVillain ? villainFlyAnims : heroFlyAnims;
+  const anim = anims[index % anims.length];
+  const flipBase = isVillain ? 'scaleX(-1)' : '';
+  return `animation: ${anim} ${dur}s ease-in-out ${delay}s infinite;`;
+}
+
+// ─── ARENA RENDERING ──────────────────────────────────────────────────────────
+function renderArena() {
+  const arenaH = document.getElementById('arenaHeroes');
+  const arenaV = document.getElementById('arenaVillains');
+  arenaH.innerHTML = '';
+  arenaV.innerHTML = '';
+
+  heroes.forEach((h, i) => {
+    if (!h.alive) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'char-wrap';
+    wrap.id = `hero-${h.id}`;
+    const pct = Math.round((h.hp / h.maxHp) * 100);
+    const barClass = pct < 30 ? 'low' : pct < 60 ? 'mid' : '';
+    const flyStyle = getFlyStyle(false, i, battleActive);
+    wrap.innerHTML = `
+      <div class="hp-head">
+        <div class="hp-number" id="hp-num-hero-${h.id}">${h.hp}</div>
+        <div class="hp-bar-mini"><div class="hp-bar-mini-fill ${barClass}" id="hp-bar-hero-${h.id}" style="width:${pct}%"></div></div>
+      </div>
+      <div class="char-svg" id="svg-hero-${h.id}" style="${flyStyle}">
+        ${buildSVG(h.key)}
+      </div>
+      <div class="char-name-tag">${h.label}</div>`;
+    arenaH.appendChild(wrap);
+  });
+
+  villains.forEach((v, i) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'char-wrap';
+    wrap.id = `villain-${v.id}`;
+    const pct = Math.round((v.hp / v.maxHp) * 100);
+    const barClass = pct < 30 ? 'low' : pct < 60 ? 'mid' : '';
+    const flyStyle = getFlyStyle(true, i, battleActive);
+    wrap.innerHTML = `
+      <div class="hp-head">
+        <div class="hp-number" id="hp-num-villain-${v.id}">${v.hp}</div>
+        <div class="hp-bar-mini"><div class="hp-bar-mini-fill ${barClass}" id="hp-bar-villain-${v.id}" style="width:${pct}%"></div></div>
+      </div>
+      <div class="char-svg" id="svg-villain-${v.id}" style="${flyStyle}">
+        ${buildSVG(v.key)}
+      </div>
+      <div class="char-name-tag">${v.label}</div>`;
+    arenaV.appendChild(wrap);
+  });
+
+  // Update vs label
+  const heroNames = heroes.filter(h=>h.alive).map(h=>h.label).join(', ');
+  const vilNames  = villains.filter(v=>v.alive).map(v=>v.label).join(', ');
+  document.getElementById('vsLabel').textContent =
+    (heroNames || 'HEROES') + '  ⚔  ' + (vilNames || 'VILLAINS');
+}
+
+// ─── FLY ANIMATION REFRESH (switch to battle mode) ──────────────────────────
+function refreshFlyAnims() {
+  heroes.forEach((h, i) => {
+    const el = document.getElementById(`svg-hero-${h.id}`);
+    if (el && h.alive) {
+      el.style.cssText = getFlyStyle(false, i, battleActive);
+    }
+  });
+  villains.forEach((v, i) => {
+    const el = document.getElementById(`svg-villain-${v.id}`);
+    if (el && v.alive) {
+      el.style.cssText = getFlyStyle(true, i, battleActive);
+    }
+  });
+}
+
+// ─── ROSTER PANELS ────────────────────────────────────────────────────────────
+function renderRoster() {
+  const hr = document.getElementById('heroRoster');
+  const vr = document.getElementById('villainRoster');
+  hr.innerHTML = '';
+  vr.innerHTML = '';
+  heroes.forEach(h => {
+    const pct = Math.round((h.hp / h.maxHp) * 100);
+    const bc = pct < 30 ? 'low' : pct < 60 ? 'mid' : '';
+    hr.innerHTML += `<div class="roster-item hero-item ${h.alive?'':'dead'}" id="roster-hero-${h.id}">
+      <span>${h.label}</span>
+      <div class="roster-hp-bar"><div class="roster-hp-fill ${bc}" id="r-hp-hero-${h.id}" style="width:${pct}%"></div></div>
+      <span class="roster-hp-num" id="r-num-hero-${h.id}">${h.hp}</span>
+    </div>`;
+  });
+  villains.forEach(v => {
+    const pct = Math.round((v.hp / v.maxHp) * 100);
+    const bc = pct < 30 ? 'low' : pct < 60 ? 'mid' : '';
+    vr.innerHTML += `<div class="roster-item villain-item ${v.alive?'':'dead'}" id="roster-villain-${v.id}">
+      <span>${v.label}</span>
+      <div class="roster-hp-bar"><div class="roster-hp-fill ${bc}" id="r-hp-villain-${v.id}" style="width:${pct}%"></div></div>
+      <span class="roster-hp-num" id="r-num-villain-${v.id}">${v.hp}</span>
+    </div>`;
+  });
+}
+
+function updateHPDisplay(entity, isVillain) {
+  const prefix = isVillain ? 'villain' : 'hero';
+  const pct = Math.max(0, Math.round((entity.hp / entity.maxHp) * 100));
+  const bc = pct < 30 ? 'low' : pct < 60 ? 'mid' : '';
+  const numEl = document.getElementById(`hp-num-${prefix}-${entity.id}`);
+  const barEl = document.getElementById(`hp-bar-${prefix}-${entity.id}`);
+  const rNumEl = document.getElementById(`r-num-${prefix}-${entity.id}`);
+  const rBarEl = document.getElementById(`r-hp-${prefix}-${entity.id}`);
+  if (numEl) numEl.textContent = Math.max(0, entity.hp);
+  if (barEl) { barEl.style.width = pct+'%'; barEl.className = `hp-bar-mini-fill ${bc}`; }
+  if (rNumEl) rNumEl.textContent = Math.max(0, entity.hp);
+  if (rBarEl) { rBarEl.style.width = pct+'%'; rBarEl.className = `roster-hp-fill ${bc}`; }
+}
+
+// ─── TERMINAL ─────────────────────────────────────────────────────────────────
+let idCounter = 0;
+function uid() { return ++idCounter; }
+
+function tLog(msg, cls='t-info') {
+  const out = document.getElementById('termOutput');
+  const d = document.createElement('div');
+  d.className = `t-line ${cls}`;
+  d.innerHTML = msg;
+  out.appendChild(d);
+  out.scrollTop = out.scrollHeight;
+}
+
+function quickCmd(cmd) {
+  document.getElementById('termInput').value = cmd;
+  processCmd();
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter') processCmd();
+}
+
+function focusTerminal() {
+  document.getElementById('termInput').focus();
+}
+
+function processCmd() {
+  const input = document.getElementById('termInput');
+  const raw = input.value.trim();
+  input.value = '';
+  if (!raw) return;
+  tLog(`<span class="t-prompt">▶ ${raw}</span>`);
+
+  const lower = raw.toLowerCase().replace(/\s+/g,'');
+
+  if (lower.startsWith('add')) {
+    const charKey = lower.replace('add','');
+    handleAdd(charKey);
+  } else if (lower === 'fight') {
+    handleFight();
+  } else if (lower === 'defend') {
+    handleDefend();
+  } else if (lower === 'status') {
+    handleStatus();
+  } else if (lower === 'reset' || lower === 'restart') {
+    resetGame();
+  } else {
+    tLog(`Unknown command: <b>${raw}</b> — try: add IronMan | fight | defend | status`, 't-error');
+  }
+}
+
+function handleAdd(key) {
+  // Normalize
+  const aliases = {
+    ironman:'ironman', iron:'ironman', 'iron-man':'ironman',
+    thor:'thor',
+    hulk:'hulk',
+    captainamerica:'captainamerica', cap:'captainamerica', captain:'captainamerica',
+    blackwidow:'blackwidow', widow:'blackwidow',
+    spiderman:'spiderman', spider:'spiderman', 'spider-man':'spiderman',
+    hawkeye:'hawkeye',
+    blackpanther:'blackpanther', panther:'blackpanther',
+    scarletwitch:'scarletwitch', scarlet:'scarletwitch', witch:'scarletwitch',
+    drstrange:'drstrange', strange:'drstrange', doctor:'drstrange',
+  };
+  const normalKey = aliases[key] || key;
+  const data = HERO_DATA[normalKey];
+  if (!data) { tLog(`Unknown hero: ${key}`, 't-error'); return; }
+  if (heroes.length >= 6) { tLog('Max 6 Avengers!', 't-warn'); return; }
+  if (heroes.find(h => h.key === normalKey)) { tLog(`${data.label} is already on the team!`, 't-warn'); return; }
+
+  const hero = { id: uid(), key: normalKey, label: data.label, hp: data.hp, maxHp: data.hp, color: data.color, alive: true };
+  heroes.push(hero);
+
+  tLog(`✅ <b style="color:${data.color}">${data.label}</b> has joined the Avengers!`, 't-success');
+
+  // Ensure villains exist
+  if (villains.length === 0) spawnVillains();
+
+  renderArena();
+  renderRoster();
+
+  // Pop-in animation
+  setTimeout(() => {
+    const svgEl = document.getElementById(`svg-hero-${hero.id}`);
+    if (svgEl) {
+      const prev = svgEl.style.cssText;
+      svgEl.style.animation = 'popIn 0.6s ease-out forwards';
+      setTimeout(() => {
+        const idx = heroes.findIndex(h=>h.id===hero.id);
+        svgEl.style.cssText = getFlyStyle(false, idx, battleActive);
+      }, 650);
+    }
+  }, 30);
+
+  // Mid-battle add
+  if (battleActive) {
+    tLog(`⚡ <b style="color:${data.color}">${data.label}</b> charges into combat!`, 't-fight');
+  }
+}
+
+function spawnVillains() {
+  const vKeys = Object.keys(VILLAIN_DATA);
+  vKeys.forEach(k => {
+    const d = VILLAIN_DATA[k];
+    villains.push({ id: uid(), key: k, label: d.label, hp: d.hp, maxHp: d.hp, color: d.color, alive: true });
+  });
+  renderRoster();
+}
+
+// ─── FIGHT ────────────────────────────────────────────────────────────────────
+function handleFight() {
+  if (battleActive) { tLog('Battle already in progress!', 't-warn'); return; }
+  if (heroes.length === 0) { tLog('Recruit heroes first!', 't-warn'); return; }
+  if (villains.length === 0) spawnVillains();
+  tLog('⚔ INITIATING BATTLE SEQUENCE...', 't-fight');
+  startCountdown();
+}
+
+function startCountdown() {
+  const overlay = document.getElementById('countdownOverlay');
+  overlay.style.display = 'flex';
+  overlay.innerHTML = '';
+
+  const nums = ['3','2','1','FIGHT!'];
+  let i = 0;
+
+  function showNum() {
+    overlay.innerHTML = '';
+    if (i < 3) {
+      const el = document.createElement('div');
+      el.className = 'countdown-num';
+      el.textContent = nums[i];
+      overlay.appendChild(el);
+      i++;
+      setTimeout(showNum, 950);
+    } else {
+      const el = document.createElement('div');
+      el.className = 'countdown-fight';
+      el.textContent = 'FIGHT!';
+      overlay.appendChild(el);
+      setTimeout(() => {
+        overlay.style.display = 'none';
+        beginBattle();
+      }, 900);
+    }
+  }
+  showNum();
+}
+
+function beginBattle() {
+  battleActive = true;
+  document.getElementById('arenaRecruitBtn').classList.add('show');
+  refreshFlyAnims(); // switch to battle flying mode
+  tLog('💥 BATTLE STARTED — type <b>defend</b> to shield your team!', 't-fight');
+  runBattleTick();
+}
+
+let tickCount = 0;
+function runBattleTick() {
+  if (!battleActive) return;
+  tickCount++;
+
+  const aliveHeroes   = heroes.filter(h => h.alive);
+  const aliveVillains = villains.filter(v => v.alive);
+
+  if (aliveHeroes.length === 0 || aliveVillains.length === 0) {
+    endBattle(); return;
+  }
+
+  // Show under-attack every other tick
+  const banner = document.getElementById('attackBanner');
+  banner.classList.add('show');
+  setTimeout(() => banner.classList.remove('show'), 1200);
+
+  // Hero attacks villain
+  const attHero = aliveHeroes[Math.floor(Math.random() * aliveHeroes.length)];
+  const defVillain = aliveVillains[Math.floor(Math.random() * aliveVillains.length)];
+  let dmgHero = Math.floor(Math.random() * 25) + 15;
+  defVillain.hp -= dmgHero;
+  fireBlast(attHero.id, defVillain.id, false, attHero.color || '#00d4ff');
+  tLog(`💥 <b style="color:${attHero.color}">${attHero.label}</b> blasts <b style="color:${defVillain.color}">${defVillain.label}</b> for ${dmgHero} damage`, 't-fight');
+  updateHPDisplay(defVillain, true);
+
+  // Villain attacks hero
+  const attVillain = aliveVillains[Math.floor(Math.random() * aliveVillains.length)];
+  const defHero = aliveHeroes[Math.floor(Math.random() * aliveHeroes.length)];
+  let dmgVillain = Math.floor(Math.random() * 28) + 18;
+  if (shieldActive) {
+    const absorbed = Math.floor(dmgVillain * 0.75);
+    dmgVillain -= absorbed;
+    shieldHits++;
+    tLog(`🛡 SHIELD absorbed ${absorbed} damage from <b style="color:${attVillain.color}">${attVillain.label}</b>!`, 't-info');
+    flashShieldAbsorb();
+    updateShieldBar();
+    if (shieldHits >= 3) deactivateShield();
+  }
+  defHero.hp -= dmgVillain;
+  fireBlast(attVillain.id, defHero.id, true, attVillain.color || '#aa00ff');
+  tLog(`🔥 <b style="color:${attVillain.color}">${attVillain.label}</b> blasts <b style="color:${defHero.color}">${defHero.label}</b> for ${dmgVillain} damage`, 't-warn');
+  updateHPDisplay(defHero, false);
+
+  // Kill checks
+  if (defVillain.hp <= 0) {
+    defVillain.hp = 0; defVillain.alive = false;
+    tLog(`💀 <b style="color:${defVillain.color}">${defVillain.label}</b> has been DEFEATED!`, 't-success');
+    killChar(`villain-${defVillain.id}`);
+    updateHPDisplay(defVillain, true);
+    document.getElementById(`roster-villain-${defVillain.id}`)?.classList.add('dead');
+  }
+  if (defHero.hp <= 0) {
+    defHero.hp = 0; defHero.alive = false;
+    tLog(`💀 <b style="color:${defHero.color}">${defHero.label}</b> has fallen!`, 't-error');
+    killChar(`hero-${defHero.id}`);
+    updateHPDisplay(defHero, false);
+    document.getElementById(`roster-hero-${defHero.id}`)?.classList.add('dead');
+  }
+
+  const nextAliveH = heroes.filter(h=>h.alive).length;
+  const nextAliveV = villains.filter(v=>v.alive).length;
+  if (nextAliveH === 0 || nextAliveV === 0) {
+    setTimeout(endBattle, 700); return;
+  }
+
+  const delay = 1000 + Math.random() * 600;
+  battleTimer = setTimeout(runBattleTick, delay);
+}
+
+// ─── BLAST ANIMATION ──────────────────────────────────────────────────────────
+function getCharCenter(id) {
+  const el = document.getElementById(id);
+  const arena = document.getElementById('arena');
+  if (!el || !arena) return null;
+  const r1 = el.getBoundingClientRect();
+  const r2 = arena.getBoundingClientRect();
+  return {
+    x: r1.left + r1.width / 2 - r2.left,
+    y: r1.top  + r1.height / 2 - r2.top,
+  };
+}
+
+function fireBlast(fromId, toId, fromVillain, color) {
+  const arena = document.getElementById('arena');
+  const fromKey = fromVillain ? `villain-${fromId}` : `hero-${fromId}`;
+  const toKey   = fromVillain ? `hero-${toId}` : `villain-${toId}`;
+  const from = getCharCenter(fromKey);
+  const to   = getCharCenter(toKey);
+  if (!from || !to) return;
+
+  // Blast orb
+  const blast = document.createElement('div');
+  blast.className = 'blast';
+  const size = fromVillain && fromId === villains.find(v=>v.key==='thanos')?.id ? 18 : 12;
+  blast.style.cssText = `
+    width:${size}px; height:${size}px;
+    background: radial-gradient(circle, #fff 0%, ${color} 40%, transparent 100%);
+    box-shadow: 0 0 14px ${color}, 0 0 28px ${color};
+    left:${from.x - size/2}px; top:${from.y - size/2}px;
+    z-index:50; position:absolute;
+  `;
+  arena.appendChild(blast);
+
+  // Particle trails
+  const trailCount = 5;
+  const trails = [];
+  for (let t = 0; t < trailCount; t++) {
+    const trail = document.createElement('div');
+    trail.style.cssText = `
+      position:absolute; border-radius:50%;
+      width:${size*0.6}px; height:${size*0.6}px;
+      background:${color}; opacity:0;
+      pointer-events:none; z-index:49;
+      left:${from.x - (size*0.6)/2}px;
+      top:${from.y - (size*0.6)/2}px;
+      box-shadow: 0 0 8px ${color};
+    `;
+    arena.appendChild(trail);
+    trails.push(trail);
+  }
+
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const dist = Math.sqrt(dx*dx + dy*dy);
+  const duration = Math.max(250, dist * 2.2);
+  const fps = 60;
+  const steps = Math.floor(duration / (1000/fps));
+  let step = 0;
+  const trailPositions = Array(trailCount).fill(null).map(() => ({ x: from.x, y: from.y }));
+
+  function animFrame() {
+    if (step >= steps) {
+      blast.remove();
+      trails.forEach(t => t.remove());
+      spawnExplosion(to.x, to.y, color);
+      shakeArena(color);
+      return;
+    }
+    const prog = step / steps;
+    const ease = prog < 0.5 ? 2*prog*prog : -1+(4-2*prog)*prog; // ease-in-out
+    const cx = from.x + dx * ease;
+    const cy = from.y + dy * ease;
+    blast.style.left = (cx - size/2) + 'px';
+    blast.style.top  = (cy - size/2) + 'px';
+    blast.style.opacity = (1 - prog * 0.3).toString();
+
+    // Update trails
+    for (let t = trailCount - 1; t > 0; t--) {
+      trailPositions[t] = { ...trailPositions[t-1] };
+    }
+    trailPositions[0] = { x: cx, y: cy };
+    trails.forEach((tr, ti) => {
+      const tp = trailPositions[ti];
+      const s = size * 0.6 * (1 - ti / trailCount * 0.5);
+      tr.style.left = (tp.x - s/2) + 'px';
+      tr.style.top  = (tp.y - s/2) + 'px';
+      tr.style.width = s + 'px';
+      tr.style.height = s + 'px';
+      tr.style.opacity = ((1 - ti / trailCount) * 0.6 * (1 - prog * 0.5)).toString();
+    });
+
+    step++;
+    requestAnimationFrame(animFrame);
+  }
+  requestAnimationFrame(animFrame);
+}
+
+function spawnExplosion(x, y, color) {
+  const arena = document.getElementById('arena');
+
+  // Core burst
+  const exp = document.createElement('div');
+  exp.className = 'explosion';
+  exp.style.cssText = `
+    width:24px; height:24px;
+    background: radial-gradient(circle, #fff 0%, ${color} 50%, transparent 100%);
+    box-shadow: 0 0 20px ${color}, 0 0 40px ${color};
+    left:${x-12}px; top:${y-12}px;
+  `;
+  arena.appendChild(exp);
+  setTimeout(() => exp.remove(), 500);
+
+  // Sparks
+  for (let i = 0; i < 8; i++) {
+    const spark = document.createElement('div');
+    spark.className = 'spark';
+    const angle = (i / 8) * Math.PI * 2;
+    const dist = 20 + Math.random() * 20;
+    const tx = Math.cos(angle) * dist;
+    const ty = Math.sin(angle) * dist;
+    spark.style.cssText = `
+      position:absolute; border-radius:50%;
+      width:5px; height:5px;
+      background:${color}; z-index:61;
+      left:${x}px; top:${y}px;
+      box-shadow:0 0 6px ${color};
+      transition: transform 0.35s ease-out, opacity 0.35s;
+    `;
+    arena.appendChild(spark);
+    requestAnimationFrame(() => {
+      spark.style.transform = `translate(${tx}px,${ty}px)`;
+      spark.style.opacity = '0';
+    });
+    setTimeout(() => spark.remove(), 400);
+  }
+}
+
+function shakeArena(color) {
+  const arena = document.getElementById('arena');
+  const flash = document.getElementById('arenaFlash');
+  arena.style.animation = 'arenaShake 0.35s ease-out';
+  flash.style.background = color;
+  flash.style.opacity = '0.18';
+  setTimeout(() => { arena.style.animation = ''; flash.style.opacity = '0'; }, 380);
+
+  // Hit flash on target character
+  const wrap = document.getElementById('arenaVillains');
+  // done via general flash above
+}
+
+// ─── KILL CHARACTER ───────────────────────────────────────────────────────────
+function killChar(elemId) {
+  const wrap = document.getElementById(elemId);
+  if (!wrap) return;
+  wrap.style.animation = 'charDie 0.8s ease-out forwards';
+  setTimeout(() => wrap.remove(), 850);
+}
+
+// ─── SHIELD / DEFEND ─────────────────────────────────────────────────────────
+function handleDefend() {
+  if (!battleActive) { tLog('No battle in progress. Start with: fight', 't-warn'); return; }
+  if (shieldActive)  { tLog('Shield already active!', 't-warn'); return; }
+  activateShield();
+}
+
+function activateShield() {
+  shieldActive = true;
+  shieldHits = 0;
+  document.getElementById('shieldOverlay').classList.add('active');
+  document.getElementById('shieldBadge').classList.add('show');
+  document.getElementById('shieldBarWrap').classList.add('show');
+  document.getElementById('shieldBarFill').style.width = '100%';
+  tLog('🛡 SHIELD ACTIVATED — absorbing 75% damage for next 3 hits!', 't-success');
+
+  shieldTimer = setTimeout(deactivateShield, 4500);
+}
+
+function deactivateShield() {
+  shieldActive = false;
+  shieldHits = 0;
+  clearTimeout(shieldTimer);
+  document.getElementById('shieldOverlay').classList.remove('active');
+  document.getElementById('shieldBadge').classList.remove('show');
+  document.getElementById('shieldBarWrap').classList.remove('show');
+  tLog('🛡 Shield expired.', 't-info');
+}
+
+function flashShieldAbsorb() {
+  const overlay = document.getElementById('shieldOverlay');
+  overlay.style.borderColor = '#ffffff';
+  setTimeout(() => { overlay.style.borderColor = 'var(--neon-blue)'; }, 200);
+}
+
+function updateShieldBar() {
+  const pct = Math.max(0, ((3 - shieldHits) / 3) * 100);
+  document.getElementById('shieldBarFill').style.width = pct + '%';
+}
+
+// ─── STATUS ───────────────────────────────────────────────────────────────────
+function handleStatus() {
+  tLog('— STATUS REPORT —', 't-info');
+  tLog(`Heroes alive: ${heroes.filter(h=>h.alive).length}/${heroes.length}`, 't-success');
+  heroes.forEach(h => tLog(`  ${h.alive?'✅':'❌'} ${h.label}: ${Math.max(0,h.hp)}/${h.maxHp} HP`, h.alive?'t-success':'t-error'));
+  tLog(`Villains alive: ${villains.filter(v=>v.alive).length}/${villains.length}`, 't-warn');
+  villains.forEach(v => tLog(`  ${v.alive?'💀':'✅'} ${v.label}: ${Math.max(0,v.hp)}/${v.maxHp} HP`, v.alive?'t-warn':'t-error'));
+  tLog(`Battle active: ${battleActive}`, 't-info');
+  tLog(`Shield: ${shieldActive ? 'ACTIVE ('+shieldHits+'/3 hits)' : 'INACTIVE'}`, 't-info');
+}
+
+// ─── END BATTLE ───────────────────────────────────────────────────────────────
+function endBattle() {
+  clearTimeout(battleTimer);
+  battleActive = false;
+  document.getElementById('arenaRecruitBtn').classList.remove('show');
+  document.getElementById('attackBanner').classList.remove('show');
+  if (shieldActive) deactivateShield();
+  refreshFlyAnims(); // switch back to idle flying
+
+  const aliveH = heroes.filter(h=>h.alive).length;
+  const aliveV = villains.filter(v=>v.alive).length;
+  const heroWin = aliveH > 0 && aliveV === 0;
+
+  const overlay = document.getElementById('resultOverlay');
+  const title   = document.getElementById('resultTitle');
+  const sub     = document.getElementById('resultSub');
+
+  overlay.classList.add('show');
+
+  if (heroWin) {
+    title.style.color = '#00d4ff';
+    title.textContent = '⚡ AVENGERS WIN!';
+    sub.textContent   = 'Earth is safe. For now.';
+    tLog('🎉 AVENGERS VICTORIOUS!', 't-success');
+  } else {
+    title.style.color = '#aa00ff';
+    title.textContent = '💀 THANOS WINS!';
+    sub.textContent   = 'Perfectly balanced, as all things should be.';
+    tLog('💀 THANOS PREVAILS. Snap.', 't-error');
+  }
+
+  // Walk-off animations for survivors
+  heroes.filter(h=>h.alive).forEach(h => {
+    const el = document.getElementById(`hero-${h.id}`);
+    if (el && !heroWin) { el.style.animation = 'walkOff 1.2s ease-in forwards'; }
+  });
+  villains.filter(v=>v.alive).forEach(v => {
+    const el = document.getElementById(`villain-${v.id}`);
+    if (el && heroWin) { el.style.animation = 'walkOffRight 1.2s ease-in forwards'; }
+  });
+}
+
+// ─── RESET ────────────────────────────────────────────────────────────────────
+function resetGame() {
+  clearTimeout(battleTimer);
+  battleActive = false;
+  shieldActive = false;
+  shieldHits = 0;
+  heroes = [];
+  villains = [];
+  tickCount = 0;
+  idCounter = 0;
+
+  document.getElementById('resultOverlay').classList.remove('show');
+  document.getElementById('countdownOverlay').style.display = 'none';
+  document.getElementById('arenaHeroes').innerHTML = '';
+  document.getElementById('arenaVillains').innerHTML = '';
+  document.getElementById('heroRoster').innerHTML = '';
+  document.getElementById('villainRoster').innerHTML = '';
+  document.getElementById('termOutput').innerHTML = '';
+  document.getElementById('attackBanner').classList.remove('show');
+  document.getElementById('shieldOverlay').classList.remove('active');
+  document.getElementById('shieldBadge').classList.remove('show');
+  document.getElementById('shieldBarWrap').classList.remove('show');
+  document.getElementById('arenaRecruitBtn').classList.remove('show');
+  document.getElementById('vsLabel').textContent = '— AWAITING COMBATANTS —';
+
+  tLog('⚡ SYSTEM RESET — Recruit your heroes and engage!', 't-success');
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+tLog('⚡ AVENGERS CYBER BATTLE — ONLINE', 't-success');
+tLog('Commands: <b>add [Hero]</b> | <b>fight</b> | <b>defend</b> | <b>status</b> | <b>reset</b>', 't-info');
+tLog('Heroes: IronMan, Thor, Hulk, CaptainAmerica, BlackWidow, SpiderMan,', 't-prompt');
+tLog('        Hawkeye, BlackPanther, ScarletWitch, DrStrange', 't-prompt');
+</script>
+</body>
+</html>
